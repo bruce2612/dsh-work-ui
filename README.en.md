@@ -19,9 +19,9 @@ The interface brand copy stays **DeepSeek 工作 / DeepSeek Work**, while the pl
   - **Composer position and style**: The composer sits at the bottom of the conversation area with a wider writing surface and softer spacing. It keeps the same width, height, typography, and toolbar styling in new tasks and active conversations; on narrow windows, secondary options collapse automatically so the input area stays clean.
   - **A simpler new-task screen**: The new-task page drops the recommendation prompt row and keeps only a centered welcome mark and headline, so you can start typing immediately. Workspace creation and switching live in the left navigation, and the composer toolbar no longer includes a workspace selector.
 
-  ![DSH Work UI new-task screen (full window with demo data)](docs/main-screen.png)
+  ![DSH Work UI new-task screen (full window; lower-left avatar and username are demo data)](docs/main-screen.png)
 
-  > Screenshot note: the workspace, conversation list, avatar, and username are demo data.
+  > Screenshot note: only the lower-left avatar and username are demo data; the workspace stays in its real collapsed state.
 
 - **Use the latest DSH on Intel Macs**: Intel x86_64 macOS self-built DSH gets a Check for updates entry and guided update tasks, so Intel Macs (including Intel Mac Pro) can keep up with the latest DSH release. Update tasks reuse the previous update session and a compatible CUA helper when possible, and include automated post-install verification and rollback requirements.
 - **Usage in one click**: Adds 查询用量 to the account menu and opens the in-app usage page directly. The entry is available on every platform.
