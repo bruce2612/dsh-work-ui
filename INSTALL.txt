@@ -1,0 +1,12 @@
+DeepSeek Harness plugin: DSH工作UI (dsh-work-ui) version 1.6.0
+
+1. Unzip this archive to a permanent local folder.
+2. In DeepSeek Harness open Plugins (插件 · 技能) > Add plugin (添加插件).
+3. Select the dsh-work-ui folder (the one containing package.json).
+4. Ensure enabled, then open a new task; restart DSH if needed.
+5. Do not move or delete the folder after install: this is a linked local bundle.
+
+Requires DSH 0.3.x or 0.4.x (engines.dsh: ^0.3.0-rc.3 || ^0.4.0-rc.1). Verified on 0.3.0-rc.4, 0.3.0-rc.5 and 0.4.0-rc.1.
+CSS-module class hashes are adapted at runtime, so hash-only DSH upgrades do not need selector edits.
+Check for updates now includes the measured rc.4 -> rc.5 acceleration runbook and a UI fast-path hint.
+Opening an update task reuses the last update session when it is still available; it creates a new one only when that session was archived or deleted.

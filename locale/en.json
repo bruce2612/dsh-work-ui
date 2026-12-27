@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH Work UI",
+    "description": "Reworks the DeepSeek Harness main screen with a workbench-style layout: a clear left navigation, a workbench, a centered welcome area, starter prompts, and a wide bottom composer. Clicking a starter prompt fills it into the composer without sending it. The bottom-left account menu adds Usage and Check for updates: Check for updates appears only on an Intel x86_64 macOS self-built DSH, reads the official stable feed, compares versions, and offers to reopen the last update task with the update brief prefilled when a newer version exists. Update tasks reuse the existing helper when its sources are unchanged and include automated post-install verification (DSH 0.3.x/0.4.x, verified on 0.4.0-rc.1). All original sessions, workspaces, models, and tools stay available; disable this bundle to return to the original shell. Selector-based styling may need review after a DSH upgrade."
+  }
+}

@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-work-ui
+      name: '@local/dsh-work-ui'
