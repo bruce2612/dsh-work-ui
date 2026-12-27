@@ -14,10 +14,10 @@ The interface brand copy stays **DeepSeek 工作 / DeepSeek Work**, while the pl
 
 ## Features
 
-- **Workbench-style main screen**: Refocuses the experience around the conversation by reorganizing the left navigation, welcome area, message stream, and composer.
-  - **A more immersive conversation flow**: The transcript and composer share the same 948px width and 16px side margins, keeping conversation content aligned with the input area so your eyes do not have to jump back and forth while reading and writing. When you send the first message, the welcome mark and headline fold and fade away instead of disappearing abruptly.
-  - **Composer position and style**: The composer sits at the bottom of the conversation area with a wider writing surface and softer spacing. It keeps the same width, height, typography, and toolbar styling in new tasks and active conversations; on narrow windows, secondary options collapse automatically so the input area stays clean.
-  - **A simpler new-task screen**: The new-task page drops the recommendation prompt row and keeps only a centered welcome mark and headline, so you can start typing immediately. Workspace creation and switching live in the left navigation, and the composer toolbar no longer includes a workspace selector.
+- **Workbench-style main screen**: Centers the experience on focused conversations by reorganizing the left navigation, welcome area, message stream, and composer.
+  - **A more effective task flow**: Workspace creation and switching are centralized in the left navigation, and the composer toolbar no longer includes a workspace selector, making the path from creating a workspace to starting a task smoother.
+  - **Composer position and style**: The composer sits at the bottom of the conversation area with a wider writing surface and softer spacing, helping new users stay focused on expressing their content. On narrow windows, function options collapse automatically so the input area stays clean.
+  - **A more immersive conversation flow**: Conversation messages and the composer share the same 948px width and 16px side margins and span the page, improving information efficiency and making reading more comfortable.
 
   ![DSH Work UI new-task screen (full window; lower-left avatar and username are demo data)](docs/main-screen.png)
 
