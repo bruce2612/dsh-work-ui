@@ -32,7 +32,7 @@ test('both READMEs describe the plugin as a personal, non-commercial project', (
   assert.ok(readmeEn.includes('governed by [LICENSE](LICENSE) (MITNC-1.1)'))
 })
 
-test('both READMEs keep five features and highlight Intel Mac support', () => {
+test('both READMEs keep four feature groups with a detailed main screen and Intel support', () => {
   const featureBullets = (text, heading) => text
     .split(`${heading}\n`)[1]
     .split('\n## ')[0]
@@ -41,8 +41,16 @@ test('both READMEs keep five features and highlight Intel Mac support', () => {
 
   const featureZh = featureBullets(readmeZh, '## 主要功能')
   const featureEn = featureBullets(readmeEn, '## Features')
-  assert.equal(featureZh.length, 5)
-  assert.equal(featureEn.length, 5)
+  assert.equal(featureZh.length, 4)
+  assert.equal(featureEn.length, 4)
+  assert.ok(readmeZh.includes('更沉浸的会话流'))
+  assert.ok(readmeZh.includes('输入框位置与样式'))
+  assert.ok(readmeZh.includes('更简洁的新建任务区'))
+  assert.ok(readmeEn.includes('A more immersive conversation flow'))
+  assert.ok(readmeEn.includes('Composer position and style'))
+  assert.ok(readmeEn.includes('A simpler new-task screen'))
+  assert.equal(readmeZh.includes('更顺手的交互细节'), false)
+  assert.equal(readmeEn.includes('Thoughtful interaction details'), false)
   assert.ok(featureZh.some(line => line.includes('Intel 芯片 Mac（含 Intel Mac Pro）')))
   assert.ok(featureZh.some(line => line.includes('跟进最新版 DSH')))
   assert.ok(featureEn.some(line => line.includes('Intel Macs (including Intel Mac Pro)')))

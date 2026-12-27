@@ -14,10 +14,12 @@ The interface brand copy stays **DeepSeek 工作 / DeepSeek Work**, while the pl
 
 ## Features
 
-- **Workbench-style main screen**: Reorganizes the left navigation, centered welcome area, and wide composer so new tasks and daily conversations stay focused. All existing sessions, workspaces, models, permissions, and plugins remain available.
+- **Workbench-style main screen**: Refocuses the experience around the conversation by reorganizing the left navigation, welcome area, message stream, and composer.
+  - **A more immersive conversation flow**: The transcript and composer share the same 948px width and 16px side margins, keeping conversation content aligned with the input area so your eyes do not have to jump back and forth while reading and writing. When you send the first message, the welcome mark and headline fold and fade away instead of disappearing abruptly.
+  - **Composer position and style**: The composer sits at the bottom of the conversation area with a wider writing surface and softer spacing. It keeps the same width, height, typography, and toolbar styling in new tasks and active conversations; on narrow windows, secondary options collapse automatically so the input area stays clean.
+  - **A simpler new-task screen**: The new-task page drops the recommendation prompt row and keeps only a centered welcome mark and headline, so you can start typing immediately. Workspace creation and switching live in the left navigation, and the composer toolbar no longer includes a workspace selector.
 - **Use the latest DSH on Intel Macs**: Intel x86_64 macOS self-built DSH gets a Check for updates entry and guided update tasks, so Intel Macs (including Intel Mac Pro) can keep up with the latest DSH release. Update tasks reuse the previous update session and a compatible CUA helper when possible, and include automated post-install verification and rollback requirements.
 - **Usage in one click**: Adds 查询用量 to the account menu and opens the in-app usage page directly. The entry is available on every platform.
-- **Thoughtful interaction details**: On narrow windows, the toolbar collapses into a three-dot menu, with nested menus and window resizing kept in sync. Archiving the main session moves smoothly to an available session instead of showing a blank page, a missing permission control, or a style flash.
 - **Lightweight, transparent, reversible**: No extra npm dependencies and no background polling; the official update feed is read only when you explicitly click Check for updates, and the plugin never sends messages or downloads or replaces the app on its own. Disable the plugin to restore the native DSH interface.
 
 ## Network and privacy
