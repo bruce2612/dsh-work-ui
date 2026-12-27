@@ -21,8 +21,6 @@ The interface brand copy stays **DeepSeek 工作 / DeepSeek Work**, while the pl
 
   ![DSH Work UI new-task screen (full window; lower-left avatar and username are demo data)](docs/main-screen.png)
 
-  > Screenshot note: only the lower-left avatar and username are demo data; the workspace stays in its real collapsed state.
-
 - **Use the latest DSH on Intel Macs**: Intel x86_64 macOS self-built DSH gets a Check for updates entry and guided update tasks, so Intel Macs (including Intel Mac Pro) can keep up with the latest DSH release. Update tasks reuse the previous update session and a compatible CUA helper when possible, and include automated post-install verification and rollback requirements.
 - **Usage in one click**: Adds 查询用量 to the account menu and opens the in-app usage page directly. The entry is available on every platform.
 - **Lightweight, transparent, reversible**: No extra npm dependencies and no background polling; the official update feed is read only when you explicitly click Check for updates, and the plugin never sends messages or downloads or replaces the app on its own. Disable the plugin to restore the native DSH interface.
