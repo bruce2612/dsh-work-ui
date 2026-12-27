@@ -31,3 +31,20 @@ test('both READMEs describe the plugin as a personal, non-commercial project', (
   assert.ok(readmeEn.includes('does not impose an additional restriction on use'))
   assert.ok(readmeEn.includes('governed by [LICENSE](LICENSE) (MITNC-1.1)'))
 })
+
+test('both READMEs keep five features and highlight Intel Mac support', () => {
+  const featureBullets = (text, heading) => text
+    .split(`${heading}\n`)[1]
+    .split('\n## ')[0]
+    .split('\n')
+    .filter(line => line.startsWith('- '))
+
+  const featureZh = featureBullets(readmeZh, '## 主要功能')
+  const featureEn = featureBullets(readmeEn, '## Features')
+  assert.equal(featureZh.length, 5)
+  assert.equal(featureEn.length, 5)
+  assert.ok(featureZh.some(line => line.includes('Intel 芯片 Mac（含 Intel Mac Pro）')))
+  assert.ok(featureZh.some(line => line.includes('跟进最新版 DSH')))
+  assert.ok(featureEn.some(line => line.includes('Intel Macs (including Intel Mac Pro)')))
+  assert.ok(featureEn.some(line => line.includes('keep up with the latest DSH release')))
+})
