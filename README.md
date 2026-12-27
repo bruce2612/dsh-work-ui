@@ -1,74 +1,85 @@
 # DSH工作UI（DSH Work UI）
 
+**简体中文** | [English](README.en.md)
+
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 
-This local DeepSeek Harness bundle restyles the main screen with a workbench-style layout without replacing Harness’s conversation engine.
+DSH工作UI 是一个本地 DeepSeek Harness 插件，以工作台风格重排主界面，但不替换 Harness 的对话引擎。
 
-- The left column becomes a calmer workspace navigation with **新工作任务**, **自动任务**, **插件 · 技能**, and **更多**.
-- The left navigation uses a light neutral surface (`--dsw-alias-bg-layer-3`) and a hairline right border to separate it from the white conversation column.
-- The blank conversation gets a centered welcome mark and headline. The new-task screen has no recommendation prompt row.
-- The composer uses the available column width, softer spacing, and a wider writing surface.
-- The composer keeps the same width, height, typography, and control styling in a new task and after a conversation starts. When the first message sends, the welcome logo and headline fold/fade out instead of snapping away.
-- In both the new-task and active views, the transcript column shares the composer's 948px width and 16px side clearance, so conversation content starts on the same left edge as the input.
-- Workspace creation and switching live in the left navigation. The composer toolbar now runs add → permission → agent preset, with a 1px hairline divider after the add button and an 8px gap between permission and agent preset matching that divider spacing; it has no workspace selector.
-- On a new task, the toolbar controls appear directly without an entrance fade. When the first message sends, the toolbar modules leave right-to-left before they are removed.
-- When the composer container is 740px or narrower, permission stays visible while agent preset collapses into a three-dot overflow menu. The menu shows its current value and reopens the matching native picker; the breakpoint follows the input width rather than the window width.
-- While a nested picker is open from that overflow menu, the parent menu stays visible in its original position and the picker opens to its right with its top edge level with the parent; selecting an option refreshes the parent's displayed value without unmounting it.
-- While a preset picker is open from either the expanded toolbar or the three-dot overflow menu, any window resize dismisses it immediately, without waiting for the collapse breakpoint.
-- While a blank Session switches workspaces, the preset seat can be absent for a moment; a non-interactive same-style placeholder keeps the 标准模式 toolbar item visually stable until the real seat returns.
-- The left sidebar account menu gains a **查询用量** item directly below settings; it uses the existing account settings section inject face to call the same in-app platform-page opener for `usage` directly (no settings dialog is opened), and uses the same 14px line-icon style as the settings gear.
-- Account-menu injection is now scoped to the actual open account menu: it finds the menu through its localized trigger label or, as a fallback, requires account-only entries alongside the settings row. The settings label is read from DSH's own `settings.account` dictionary (with Chinese/English fallbacks), so the entries are not limited to Chinese and English UI locales and cannot be injected into an unrelated menu that happens to contain a settings item. Injected rows are removed on plugin unload.
-- The **查询用量** row joins the account menu in the same frame the menu first appears, before the browser paints. The menu therefore opens at its final height and position instead of briefly showing fewer items and jumping when the row arrives.
-- The same account menu gains a **检查更新** item after **查询用量** (English: **Check for updates**), but only when the Host confirms the running app is an Intel x86_64 macOS self-built DSH without `app-update.yml`. Official packaged builds, Apple Silicon and other platforms keep their own update mechanism and never see this entry; the **查询用量** entry stays available everywhere. Clicking it calls the authenticated same-origin Host route `/dsh-work/update-check`, which reads the official `mac-arm64/stable-mac.yml` feed and compares its version with the running Desktop version. With no new version a dialog reports the current and official versions. With a new version a dialog offers to open a new Creator-mode task prefilled with the update brief; the brief explicitly requires the task to keep CUA working (Intel helper, `helperPath`, macOS permissions, and a `cua.getCapabilities()` smoke test) and to compare the self-built and official packaged capabilities. The check never downloads, installs or replaces the app.
-- Since v1.5.4, the update task prefers the previous update Session instead of creating a new task every time. The plugin records the last update Session id in `$DSH_HOME/state/dsh-work-ui/update-session.json` through the authenticated same-origin Host route `/dsh-work/update-session`. Clicking **打开更新任务** opens that Session and appends the update brief to its composer draft; it does not send automatically. If the recorded Session was archived or deleted, the plugin creates a new Creator-mode task and records the new id. When no id has been recorded yet, it performs a one-time lookup by update-task title and remembers the latest non-archived match. A re-recorded id is only replaced after a new task is created successfully.
-- Since v1.4.0, the available-update dialog also notes the built-in fast path and the update brief carries the measured acceleration runbook from the rc.4 → rc.5 update: short environment preflight (Node headers, Swift/Clang caches, sandbox), warm pnpm/Electron/runtime cache reuse, `--dir` unpacked-app builds, parallel x86_64 CUA helper rebuild, lighter self-tests when the installer is unchanged, and one-shot install commands after the user quits. It also records per-stage timings. The safety bar does not change: clean tag, `dshBuildDirty=false`, signatures/hashes, runtime/Office smoke, full backup/atomic rollback and real CUA checks still apply.
-- The update-check dialog is registered in the `shell.overlay` slot. It closes on Escape, the backdrop or its buttons, traps Tab focus inside itself, and returns focus when it closes. It replaces no host dialog.
-- Archiving the main Session clears DSH's selection and would otherwise paint the sessionless inert composer for a few frames, where DSH itself omits the permission control. The skin now prepares the replacement first: it reuses another blank Session in the same workspace when one exists, otherwise creates one through `sessions.create`, selects it with `uiWorkspace.openSession`, and then calls the original `uiWorkspace.archiveSession`. DSH's main selection is therefore never empty, and the normal hero toolbar and permission picker stay on screen without a wrong-style flash. If the archive is refused (for example, a running Session opens the confirmation), the plugin restores the original selection. If the router cannot be prepared, the slot-level archive-recovery path below still opens a fresh task; while no Session is attached, the native workspace picker is no longer hidden, so the sessionless page keeps its DSH fallback instead of becoming a dead end.
-- The sessionless hero also keeps its workspace picker in the narrow (≤740px) composer layout: the overflow-menu collapse only applies while a Session-scoped overflow control actually exists. The non-interactive agent-preset placeholder now falls back to a localized "Standard mode" label rather than the Chinese string in English UI.
-- The plugin bundles a copy of the external updater at `dsh-external-updater/` (`README.md`, `dsh-update.py`, `dsh_update_common.py`, `helper_reuse.py` and `verify_update.py`). The update-check response reports that copy's paths, and the new task's brief points to it. No workspace-level script is required; when the copy is absent or unusable, the brief still contains the backup, atomic-replace and rollback requirements so the task can implement them independently.
-- Since v1.5.5, the update brief uses two read-only helpers to cut repeated work. `helper_reuse.py` compares canonical helper source fingerprints between the installed app.asar and the new tag checkout (including the LibreOffice frame-forwarding SDK), validates the existing x86_64 helper's architecture/signature, and returns `reuse: true` only when it is safe to keep that helper. On reuse the update must not rebuild or replace it, preserving its signature and macOS permissions. `verify_update.py` runs the post-install checks from a manifest/backup directory: version, commit, `dshBuildDirty=false`, x86_64, bundle ID, ad-hoc signature, app/helper hashes and tree digests, preserved `helperPath`, and config/session preservation; it prints the remaining in-app CUA checks.
-- The update brief does not hard-code this machine's workspace or helper paths: it reads `cua-macos.helperPath` from the active profile and asks the task to verify version, `dshBuildCommit` and `dshBuildDirty` from the installed app metadata.
-All original sessions, workspaces, models, permissions, plugins and conversation views stay in place. Disable the bundle in Plugins to return to the original shell.
+## 关于本项目
 
-The bundle adds no dependencies and uses the installed client slot API, its own locale dictionary, and the theme’s `--dsw-alias-*`/`--dsw-specific-*` tokens for color. Its only network call is the explicit update check: after the user clicks **检查更新**, the Host fetches the official update feed once. There is no polling or background request, and the dialog state stays in memory only.
+本项目是**个人开发的 DSH 插件，属于非商用的个人作品**，不代表任何公司或组织，也不提供商业支持或商业服务。项目的开发和维护不以商业销售为目的；这里的「非商用」是对项目性质的说明，不构成额外的使用限制。使用、复制、修改、分发等权利与义务以 [LICENSE](LICENSE)（MITNC-1.1）为准。
 
-The styling was built for the DSH 0.3.0-rc.4 Web shell, verified on 0.3.0-rc.5, and re-audited on 0.4.0-rc.1. CSS-module class hashes are build artifacts and change between DSH releases, so the plugin resolves the current module prefix at runtime from stable data hooks and semantic class suffixes and adds the rc.4 class names as aliases. The alias layer only adapts class names; it cannot cover a changed DOM structure or a newly cleared Session state (the archive transition is one such case). A hash-only rename has been recoverable this way, but it is not a compatibility guarantee. All interaction logic stays in the public client slot API.
+界面品牌文案保留为 **DeepSeek 工作 / DeepSeek Work**，插件名称为 **DSH工作UI / DSH Work UI**。
 
-## Compatibility audit (2026-12-26, DSH 0.3.0-rc.5)
+## 功能
 
-- DSH has no Slot for rows inside the account menu. The two menu entries therefore still use a scoped DOM injection, but they now recognize the open menu through its localized trigger or account-only rows, read the settings label from the live `settings.account` dictionary, and clean up injected DOM on unload. A menu that merely contains a "设置" item elsewhere is ignored.
-- The sessionless hero keeps its workspace picker at narrow composer widths (≤740px). Before this pass, the presets were clipped into the session-only overflow control even when no overflow control could render, recreating a dead-end after an archive if the auto-recovery did not happen.
-- The non-interactive agent-preset placeholder has a localized fallback label instead of hard-coded Chinese.
-- Legacy unregistered Workbench / Colleagues / Library / StarterPrompts components remain in the bundle for now. They are not mounted by any slot; they were not the source of the reported UX bug.
-- Residual structural risk: most skin styling still targets DSH's internal CSS-module DOM and several controls use DOM observers. A DSH redesign can still invalidate these assumptions. Before widening `engines.dsh` to another release, repeat this audit on the new DOM and state transitions; a future behavior change should be treated as an incompatibility to review, not as a hash-only update.
+- 左栏改为更从容的工作区导航，包含 **新工作任务**、**自动任务**、**插件 · 技能** 和 **更多**。
+- 左栏使用浅色中性背景（`--dsw-alias-bg-layer-3`），右侧以细线与白色对话区分隔。
+- 空白对话显示居中的欢迎标识和标题；新任务页不显示推荐提示词行。
+- 输入框使用可用栏宽、更柔和的间距和更宽的输入区域。
+- 无论是在新任务还是对话开始后，输入框都保持相同的宽度、高度、字体和控制项样式。发送第一条消息时，欢迎标识和标题以折叠/淡出方式退场，而不是突然消失。
+- 无论是新任务还是活动对话，消息记录栏与输入框保持一致：宽度 948px，左右留白 16px，使对话内容与输入框左边缘对齐。
+- 工作区的创建与切换位于左栏。输入框工具栏依次为「添加 → 权限 → 智能体预设」；添加按钮后有 1px 细分隔线，权限与智能体预设之间为 8px 间距，与分隔线节奏一致；工具栏中没有工作区选择器。
+- 新任务页的工具栏控件直接出现，没有入场淡入效果。发送第一条消息时，工具栏模块从右向左退出，然后才被移除。
+- 当输入框容器宽度不超过 740px 时，权限项保持可见，智能体预设折叠进三点溢出菜单；菜单显示当前值，并可重新打开对应的原生选择器。这个断点跟随输入框宽度，而不是窗口宽度。
+- 从溢出菜单打开嵌套选择器时，父菜单保持原位可见，选择器在其右侧展开，顶部与父菜单对齐；选择某一项后，父菜单显示的值会刷新，而父菜单不会卸载。
+- 当预设选择器从展开的工具栏或三点溢出菜单打开后，任何窗口尺寸变化都会立即关闭它，不必等到触发折叠的断点。
+- 空白会话切换工作区时，预设入口可能短暂缺失；此时会显示一个样式相同、不可交互的占位项，让工具栏中的「标准模式」视觉上保持稳定，直到真实入口恢复。
+- 左侧账号菜单在设置项正下方新增 **查询用量**。它复用现有账号设置分区的注入入口，直接调用同一个应用内平台页面打开方法打开 `usage`（不会打开设置对话框），并使用与设置齿轮相同的 14px 线性图标风格。
+- 账号菜单注入只作用于真正打开的账号菜单：优先通过本地化的菜单触发文案定位；无法匹配时，则要求菜单中同时存在仅属于账号面板的条目与设置项。设置文案从 DSH 自带的 `settings.account` 字典读取（中文/英文兜底），因此不局限于中英文界面，也不会误注入到仅仅碰巧包含「设置」的其他菜单。插件卸载时会移除已注入的行。
+- **查询用量** 会在账号菜单首次出现的同一帧内加入，早于浏览器绘制；因此菜单以最终高度和位置打开，不会先展示较少的项目、再因新行加入而跳动。
+- 账号菜单还在 **查询用量** 之后新增 **检查更新**（英文界面为 **Check for updates**），但仅当 Host 确认当前运行的是 Intel x86_64 macOS 自建版 DSH、且不存在 `app-update.yml` 时显示。官方打包版、Apple Silicon 和其他平台保留各自的更新机制，永远不会看到此入口；**查询用量** 则在所有平台可见。点击后调用同源且需要鉴权的 Host 路由 `/dsh-work/update-check`，读取官方 `mac-arm64/stable-mac.yml` 更新源，并与当前 Desktop 版本比较。没有新版本时，对话框会报告当前版本和官方版本；有新版本时，对话框会提议打开一个预填更新说明的新 Creator 模式任务。更新说明明确要求保持 CUA 可用（Intel helper、`helperPath`、macOS 权限，以及 `cua.getCapabilities()` 冒烟测试），并比较自建版与官方打包版的能力。该检查不会下载、安装或替换应用。
+- 自 v1.5.4 起，更新任务优先复用上一次的更新会话，而不是每次都新建任务。插件通过同源且需鉴权的 Host 路由 `/dsh-work/update-session`，把上一次更新会话的 id 记录在 `$DSH_HOME/state/dsh-work-ui/update-session.json`。点击 **打开更新任务** 会打开该会话，并把更新说明追加到输入框草稿中，不会自动发送。若记录中的会话已被归档或删除，插件会新建一个 Creator 模式任务并记录新 id。尚未记录 id 时，会按更新任务标题做一次性的查找，并记住最近一个未归档的匹配项。只有新任务创建成功后，才会替换重新记录的 id。
+- 自 v1.4.0 起，发现新版本的对话框还会提示内置快速路径；更新说明包含来自 rc.4 → rc.5 更新的实测加速流程：简短的环境预检（Node 头文件、Swift/Clang 缓存、沙盒）、复用已预热的 pnpm/Electron/runtime 缓存、用 `--dir` 构建未打包应用、并行重建 x86_64 CUA helper、在安装器未变化时使用更轻量的自测，以及用户退出应用后的一次性安装命令。同时记录各阶段耗时。安全标准不变：干净的 tag、`dshBuildDirty=false`、签名/哈希校验、运行时/Office 冒烟测试、完整备份与原子回滚，以及真实 CUA 检查仍然全部适用。
+- 更新检查对话框注册在 `shell.overlay` 插槽中。可通过 Escape、点击遮罩或按钮关闭；Tab 焦点被限制在对话框内，关闭后会归还焦点。它不会替换任何宿主对话框。
+- 归档主会话时，DSH 会清除当前选择，否则会在几帧内渲染没有会话的惰性输入框，而这时 DSH 自身会省略权限控件。本插件会先准备替代会话：如果同一工作区有另一个空白会话就复用它，否则通过 `sessions.create` 新建，用 `uiWorkspace.openSession` 选中，再调用原始的 `uiWorkspace.archiveSession`。因此 DSH 的主选择不会为空，正常的欢迎区和权限选择器会一直留在屏幕上，不会闪出错误样式。如果归档被拒绝（例如运行中的会话弹出确认），插件会恢复原来的选择。如果路由无法完成准备，下面提到的插槽级别归档恢复路径仍会打开一个新任务；在没有会话附加时，原生工作区选择器不再被隐藏，因此无会话页面仍保留 DSH 的兜底，而不是变成死路。
+- 无会话的欢迎区在窄输入框布局（≤740px）下也会保留工作区选择器：只有在确实存在会话作用域的溢出控件时，才会折叠到溢出菜单中。不可交互的智能体预设占位项现在会回退为本地化的「标准模式」文案，而不是在英文界面中显示中文。
+- 插件在 `dsh-external-updater/` 内附带一份外部更新器副本（`README.md`、`dsh-update.py`、`dsh_update_common.py`、`helper_reuse.py` 和 `verify_update.py`）。更新检查的响应会报告该副本的路径，新任务的更新说明也会指向它。无需在工作区另放脚本；即使副本缺失或不可用，更新说明中仍保留备份、原子替换和回滚要求，任务可以独立实现这些能力。
+- 自 v1.5.5 起，更新说明使用两个只读辅助脚本减少重复工作。`helper_reuse.py` 比较已安装 `app.asar` 与新 tag 检出中的 helper 规范源码指纹（包括 LibreOffice 帧转发 SDK），校验现有 x86_64 helper 的架构和签名，仅当可以安全复用时返回 `reuse: true`。复用时，更新不得重建或替换该 helper，以保留其签名和 macOS 权限。`verify_update.py` 根据 manifest 或备份目录执行安装后检查：版本、commit、`dshBuildDirty=false`、x86_64、bundle ID、ad-hoc 签名、应用/helper 哈希和目录树摘要、保留的 `helperPath`，以及配置/会话保留情况；它会打印剩余的应用内 CUA 检查项。
+- 更新说明不硬编码本机的工作区或 helper 路径：它从当前 profile 的 `cua-macos.helperPath` 读取路径，并要求任务从已安装应用的元数据中校验版本、`dshBuildCommit` 和 `dshBuildDirty`。
 
-## Compatibility audit (2026-12-27, DSH 0.4.0-rc.1)
+原有会话、工作区、模型、权限、插件和对话视图全部保留。在「插件」中禁用本 bundle 即可恢复原来的外壳。
 
-- The manifest previously declared only `^0.3.0-rc.3`, so 0.4.0-rc.1 rejected the bundle at load with `incompatible-version`. `engines.dsh` now declares `^0.3.0-rc.3 || ^0.4.0-rc.1`; the 0.3.x range is retained.
-- The 0.4.0 upgrade guides were reviewed (workspace environment/identity, transcript width variables, conversation scroll marks, client commands). Checked against the 0.4.0 shipped sources: the client services and slot contracts used here still exist, including `ctx.slots.register/inject/entries`, `ctx.locale.register/bind/getSnapshot`, `ctx.layout.selectPanel` (`schedules` and `plugins` panel ids unchanged), `sessions.create({ workspaceId })`, `uiWorkspace.openSession/archiveSession`, the `WorkspaceView`/`WorkspaceSnapshot` and `SessionSummary`/`SessionListState` fields read by the plugin, `accountUi.getSnapshot().view.links.usageUrl`, and the `conversation.input.permission` slot's `hooks.permissionCatalog` shape.
-- The stable DOM hooks the skin uses (`data-conversation-content`, `data-conversation-session`, `data-conversation-variant`, `data-phase`, `data-chat-flow`, `data-composer-card`, `data-trigger-menu`, `data-menu-material`) are still present. All eight CSS-module prefixes changed; the runtime alias layer resolves them from those hooks and semantic suffixes. The chat width variables are still set on the conversation body and consumed by the chat column.
-- Verified on the installed Intel x64 build of 0.4.0-rc.1: the bundle loads and hot-reloads with the DSH Work UI skin, the account menu shows the injected 查询用量 / 检查更新 entries, the update-check dialog opens and closes, and `node --test tests/*.test.mjs` passes (31/31).
-- Residual risk is unchanged: the skin still depends on internal CSS-module DOM, DOM observers and a scoped account-menu injection. Re-audit before widening `engines.dsh` to another release.
+## 网络与隐私
 
-## Install on another computer
+本 bundle 不添加任何依赖，使用已安装客户端提供的插槽 API、自己的 locale 字典，以及主题的 `--dsw-alias-*` / `--dsw-specific-*` 颜色 token。唯一的网络请求是用户主动触发的更新检查：点击 **检查更新** 后，Host 请求官方更新源一次。没有轮询或后台请求，对话框状态仅保存在内存中。
 
-This bundle is a plain local DSH plugin with no external npm dependencies.
+## 兼容性
 
-1. Copy the complete `dsh-work-ui/` folder (or unzip the distribution archive) to a permanent local folder on the other computer—for example `~/Documents/dsh-work-ui`. Do not copy only `client.js`.
-2. Open DeepSeek Harness and go to **插件 · 技能** (Plugins). Use **Add plugin** / **添加插件** to select the copied folder as a local plugin directory.
-3. Confirm the `dsh-work-ui` plugin is enabled, then open a new task or restart DSH if it was already running.
-4. Keep the folder where it is. A local bundle is linked to this directory, so moving or deleting it breaks the installation.
+本样式最初面向 DSH 0.3.0-rc.4 Web 外壳构建，已在 0.3.0-rc.5 上验证，并在 0.4.0-rc.1 上重新审计。CSS module 类名哈希是构建产物，会随 DSH 版本变化，因此插件在运行时通过稳定的 data 属性和语义类名后缀解析当前 module 前缀，并添加 rc.4 的类名别名。别名层只适配类名，无法覆盖已变化的 DOM 结构或新近被清空的会话状态（归档切换就是一个例子）。仅哈希变化的重命名可以用这种方式恢复，但这不构成兼容性保证。所有交互逻辑都留在公开的客户端插槽 API 中。
 
-Requirements: DSH 0.3.x or 0.4.x (the manifest declares `engines.dsh: ^0.3.0-rc.3 || ^0.4.0-rc.1`). Verified on 0.3.0-rc.4, 0.3.0-rc.5 and 0.4.0-rc.1. CSS-module hashes are adapted at runtime; only a redesign of the DOM semantics/suffixes would need selector review.
+## 兼容性审计（2026-12-26，DSH 0.3.0-rc.5）
 
-## Tests
+- DSH 没有为账号菜单内的行提供插槽。因此这两个菜单项仍采用限定范围的 DOM 注入，但现在通过本地化触发文案或账号面板专属条目识别已打开的菜单，从实时 `settings.account` 字典读取设置文案，并在卸载时清理注入的 DOM。仅仅在别处包含「设置」项的菜单会被忽略。
+- 无会话的欢迎区在窄输入框宽度（≤740px）下会保留工作区选择器。在此次修改前，即使会话作用域的溢出控件根本无法渲染，预设也会被裁进该控件；如果归档后自动恢复没有发生，就会再次形成死路。
+- 不可交互的智能体预设占位项使用本地化的回退文案，而不是硬编码中文。
+- 旧的、未注册的 Workbench / Colleagues / Library / StarterPrompts 组件目前仍保留在 bundle 中。它们没有被任何插槽挂载，也不是所报告交互问题的来源。
+- 仍存在的结构性风险：大部分皮肤样式仍针对 DSH 内部的 CSS-module DOM，多个控件使用 DOM 观察器。DSH 重新设计界面仍可能使这些假设失效。在把 `engines.dsh` 放宽到另一个版本之前，请针对新的 DOM 和状态转换重新审计；未来的行为变化应被视为需要审查的不兼容变更，而不是仅靠哈希更新就能覆盖。
 
-`pnpm test` (or `node --test tests/*.test.mjs`) checks the update briefs, update-session reuse, update-capability gating and the bundled updater tools without launching DSH or making a network request.
+## 兼容性审计（2026-12-27，DSH 0.4.0-rc.1）
 
-## License
+- 清单此前只声明 `^0.3.0-rc.3`，因此 0.4.0-rc.1 在加载时以 `incompatible-version` 拒绝了该 bundle。`engines.dsh` 现在声明 `^0.3.0-rc.3 || ^0.4.0-rc.1`，同时保留 0.3.x 范围。
+- 已审阅 0.4.0 升级指南（工作区环境/身份、对话记录宽度变量、对话滚动标记、客户端命令）。对照 0.4.0 随包源码检查：这里使用的客户端服务和插槽契约仍然存在，包括 `ctx.slots.register/inject/entries`、`ctx.locale.register/bind/getSnapshot`、`ctx.layout.selectPanel`（`schedules` 和 `plugins` 面板 id 未变）、`sessions.create({ workspaceId })`、`uiWorkspace.openSession/archiveSession`、插件读取的 `WorkspaceView`/`WorkspaceSnapshot` 与 `SessionSummary`/`SessionListState` 字段、`accountUi.getSnapshot().view.links.usageUrl`，以及 `conversation.input.permission` 插槽的 `hooks.permissionCatalog` 结构。
+- 皮肤使用的稳定 DOM 钩子（`data-conversation-content`、`data-conversation-session`、`data-conversation-variant`、`data-phase`、`data-chat-flow`、`data-composer-card`、`data-trigger-menu`、`data-menu-material`）仍然存在。八个 CSS-module 前缀全部发生了变化；运行时别名层通过上述钩子和语义类名后缀解析它们。聊天宽度变量仍设置在对话主体上，并由聊天栏消费。
+- 已在安装的 Intel x64 版 0.4.0-rc.1 上验证：bundle 能够以 DSH工作UI 皮肤加载并热重载，账号菜单显示注入的「查询用量 / 检查更新」，更新检查对话框可打开和关闭，`node --test tests/*.test.mjs` 通过（33/33）。
+- 剩余风险不变：皮肤仍依赖内部 CSS-module DOM、DOM 观察器以及限定范围的账号菜单注入。在把 `engines.dsh` 放宽到另一个版本之前，请重新审计。
 
-This project is licensed under the [MIT + No Capture License (MITNC-1.1)](LICENSE).
-It is a source-available license, not an OSI-approved open-source license:
-commercial use, modification and redistribution are allowed for parties that are
-not Excluded Parties, while the full terms and exclusions in [LICENSE](LICENSE)
-apply. Copyright (c) 2026 dsh-work-ui contributors.
+## 在其他电脑上安装
+
+本 bundle 是普通的本地 DSH 插件，不依赖任何外部 npm 包。
+
+1. 把完整的 `dsh-work-ui/` 文件夹（或发行压缩包解压后的目录）复制到另一台电脑上的永久位置，例如 `~/Documents/dsh-work-ui`。不要只复制 `client.js`。
+2. 打开 DeepSeek Harness，进入 **插件 · 技能**（Plugins），使用 **添加插件**（Add plugin）选择复制过来的文件夹作为本地插件目录。
+3. 确认 `dsh-work-ui` 插件已启用，然后打开一个新任务；如果 DSH 已在运行，请重启。
+4. 保持该文件夹位置不变。本地 bundle 链接到这个目录，移动或删除目录会使安装失效。
+
+环境要求：DSH 0.3.x 或 0.4.x（清单声明 `engines.dsh: ^0.3.0-rc.3 || ^0.4.0-rc.1`）。已在 0.3.0-rc.4、0.3.0-rc.5 和 0.4.0-rc.1 上验证。CSS-module 哈希会在运行时适配；只有 DOM 语义/后缀被重新设计时才需要复查选择器。
+
+## 测试
+
+`pnpm test`（或 `node --test tests/*.test.mjs`）会检查更新说明、更新会话复用、更新能力门控和随包附带的更新器工具，不启动 DSH，也不发起网络请求。
+
+## 许可证
+
+本项目采用 [MIT + No Capture License (MITNC-1.1)](LICENSE)。这是 source-available 许可证，不是 OSI 认定的开源许可证：非 Excluded Party 可以商用、修改和再分发，完整条款与排除范围以 [LICENSE](LICENSE) 为准。Copyright (c) 2026 dsh-work-ui contributors。

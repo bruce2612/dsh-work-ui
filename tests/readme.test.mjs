@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { dirname, resolve } from 'node:path'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const readmeZh = readFileSync(resolve(root, 'README.md'), 'utf8')
+const readmeEn = readFileSync(resolve(root, 'README.en.md'), 'utf8')
+const packageJson = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
+
+test('README defaults to Chinese and offers an English version', () => {
+  assert.ok(readmeZh.startsWith('# DSH工作UI（DSH Work UI）\n'))
+  assert.ok(readmeZh.includes('**简体中文** | [English](README.en.md)'))
+  assert.ok(readmeEn.startsWith('# DSH Work UI (DSH工作UI)\n'))
+  assert.ok(readmeEn.includes('[简体中文](README.md) | **English**'))
+  assert.ok(packageJson.files.includes('README.md'))
+  assert.ok(packageJson.files.includes('README.en.md'))
+})
+
+test('both READMEs describe the plugin as a personal, non-commercial project', () => {
+  assert.ok(readmeZh.includes('个人开发的 DSH 插件'))
+  assert.ok(readmeZh.includes('属于非商用的个人作品'))
+  assert.ok(readmeZh.includes('不代表任何公司或组织'))
+  assert.ok(readmeZh.includes('不提供商业支持或商业服务'))
+  assert.ok(readmeZh.includes('不构成额外的使用限制'))
+  assert.ok(readmeZh.includes('以 [LICENSE](LICENSE)（MITNC-1.1）为准'))
+  assert.ok(readmeEn.includes('non-commercial personal work: a DSH plugin developed by an individual'))
+  assert.ok(readmeEn.includes('not affiliated with, endorsed by, or representative of any company or organization'))
+  assert.ok(readmeEn.includes('no commercial support or commercial services are provided'))
+  assert.ok(readmeEn.includes('does not impose an additional restriction on use'))
+  assert.ok(readmeEn.includes('governed by [LICENSE](LICENSE) (MITNC-1.1)'))
+})
