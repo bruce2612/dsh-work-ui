@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
@@ -55,4 +55,13 @@ test('both READMEs keep four feature groups with a detailed main screen and Inte
   assert.ok(featureZh.some(line => line.includes('跟进最新版 DSH')))
   assert.ok(featureEn.some(line => line.includes('Intel Macs (including Intel Mac Pro)')))
   assert.ok(featureEn.some(line => line.includes('keep up with the latest DSH release')))
+})
+
+test('both READMEs show the privacy-safe new-task screenshot in the feature section', () => {
+  assert.ok(existsSync(resolve(root, 'docs/main-screen.png')))
+  assert.ok(packageJson.files.includes('docs/main-screen.png'))
+  assert.ok(readmeZh.includes('![DSH工作UI 新任务界面（仅展示中央区域，已裁去侧边栏、工作区内容和账号信息）](docs/main-screen.png)'))
+  assert.ok(readmeEn.includes('![DSH Work UI new-task screen (central pane only; sidebar, workspace content, account avatar and username are cropped out)](docs/main-screen.png)'))
+  assert.ok(readmeZh.indexOf('docs/main-screen.png') < readmeZh.indexOf('## 网络与隐私'))
+  assert.ok(readmeEn.indexOf('docs/main-screen.png') < readmeEn.indexOf('## Network and privacy'))
 })
