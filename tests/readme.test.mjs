@@ -57,11 +57,16 @@ test('both READMEs keep four feature groups with a detailed main screen and Inte
   assert.ok(featureEn.some(line => line.includes('keep up with the latest DSH release')))
 })
 
-test('both READMEs show the privacy-safe new-task screenshot in the feature section', () => {
+test('both READMEs show the full-window demo screenshot in the feature section', () => {
   assert.ok(existsSync(resolve(root, 'docs/main-screen.png')))
   assert.ok(packageJson.files.includes('docs/main-screen.png'))
-  assert.ok(readmeZh.includes('![DSH工作UI 新任务界面（仅展示中央区域，已裁去侧边栏、工作区内容和账号信息）](docs/main-screen.png)'))
-  assert.ok(readmeEn.includes('![DSH Work UI new-task screen (central pane only; sidebar, workspace content, account avatar and username are cropped out)](docs/main-screen.png)'))
+  const screenshot = readFileSync(resolve(root, 'docs/main-screen.png'))
+  assert.equal(screenshot.readUInt32BE(16), 1624)
+  assert.equal(screenshot.readUInt32BE(20), 1005)
+  assert.ok(readmeZh.includes('![DSH工作UI 新任务界面（完整窗口，演示数据）](docs/main-screen.png)'))
+  assert.ok(readmeZh.includes('> 截图说明：左侧工作区、会话列表、头像和用户名均为演示数据。'))
+  assert.ok(readmeEn.includes('![DSH Work UI new-task screen (full window with demo data)](docs/main-screen.png)'))
+  assert.ok(readmeEn.includes('> Screenshot note: the workspace, conversation list, avatar, and username are demo data.'))
   assert.ok(readmeZh.indexOf('docs/main-screen.png') < readmeZh.indexOf('## 网络与隐私'))
   assert.ok(readmeEn.indexOf('docs/main-screen.png') < readmeEn.indexOf('## Network and privacy'))
 })
